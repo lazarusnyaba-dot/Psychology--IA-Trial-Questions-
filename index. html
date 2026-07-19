@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psychology IA Practice Portal: Immediate Feedback</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 750px;
+            margin: 20px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+        h1 {
+            text-align: center;
+            color: #0d3b66;
+            margin-bottom: 5px;
+            font-size: 1.8rem;
+        }
+        .attribution-box {
+            text-align: center;
+            background: #fff2f2;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+        .courtesy-note {
+            font-size: 0.95rem;
+            color: #d62828;
+            font-weight: bold;
+            margin: 0;
+        }
+        .quiz-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        .question-card {
+            display: none;
+        }
+        .question-card.active {
+            display: block;
+        }
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #0d3b66;
+        }
+        .option-btn {
+            display: block;
+            width: 100%;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            text-align: left;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover {
+            background: #e9ecef;
+            border-color: #ced4da;
+        }
+        .correct {
+            background: #d4edda !important;
+            border-color: #c3e6cb !important;
+            color: #155724 !important;
+            font-weight: bold;
+        }
+        .wrong {
+            background: #f8d7da !important;
+            border-color: #f5c6cb !important;
+            color: #721c24 !important;
+        }
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-size: 0.95rem;
+            background: #e2f0cb;
+            border-left: 5px solid #a3cfbb;
+        }
+        .nav-actions {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .nav-btn {
+            background: #0d3b66;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .results-screen {
+            text-align: center;
+            display: none;
+        }
+        .score-display {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #0d3b66;
+            margin: 20px 0;
+        }
+        .badge {
+            background: #0d3b66;
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Psychology IA Practice Portal (Immediate Feedback)</h1>
+    
+    <div class="attribution-box">
+        <p class="courtesy-note">Please note: This study tool provides immediate validation as requested. Focus on understanding each core rationale carefully.</p>
+    </div>
+
+    <div id="quiz-wrapper">
+        <div class="quiz-meta">
+            <span id="topic-badge" class="badge">Topic One: Animals</span>
+            <span id="progress">Question 1 of 27</span>
+        </div>
+        <div id="questions-container"></div>
+        
+        <div class="nav-actions">
+            <button class="nav-btn" id="prev-btn" onclick="changeQuestion(-1)" disabled>Previous</button>
+            <button class="nav-btn" id="next-btn" onclick="changeQuestion(1)" disabled>Next Question</button>
+        </div>
+    </div>
+
+    <div class="results-screen" id="results-wrapper">
+        <h2>Assessment Completed!</h2>
+        <p>Your final score is:</p>
+        <div class="score-display" id="final-score">0 / 27</div>
+        <p id="performance-feedback"></p>
+        <button class="nav-btn" onclick="location.reload()">Restart Exam Practice</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "According to APA statistics, approximately what percentage of psychological research involves animal subjects?",
+            options: ["About 1-2%", "About 7-8%", "About 15-20%", "Exactly 50%"],
+            answer: 1,
+            topic: "Topic One: Animals",
+            rationale: "Psychological studies utilizing animals represent a distinct minority of overall research, usually stable around this percentage."
+        },
+        {
+            q: "What is the name of the specialized subfield in psychology that focuses primarily on studying and comparing human and animal behavior?",
+            options: ["Parapsychology", "Comparative Psychology", "Forensic Psychology", "Pseudo-psychology"],
+            answer: 1,
+            topic: "Topic One: Animals",
+            rationale: "Comparative psychology looks at similarities and differences across species to understand broader behavioral principles."
+        },
+        {
+            q: "Comparative psychology studies behavioral patterns across a broad spectrum of living beings. This spectrum spans from:",
+            options: ["Chimpanzees to humans only", "Bacteria to plants to humans", "Mammals to birds", "Domesticated animals to wild animals"],
+            answer: 1,
+            topic: "Topic One: Animals",
+            rationale: "The discipline covers all levels of living organisms to evaluate the deep origins of behavioral evolution."
+        },
+        {
+            q: "Which specific basis of behavior does Comparative Psychology examine by evaluating different species?",
+            options: ["Socio-economic bases", "Astrological and planetary bases", "Evolutionary and developmental bases", "Purely paranormal bases"],
+            answer: 2,
+            topic: "Topic One: Animals",
+            rationale: "It explicitly evaluates how evolutionary history and developmental stages shape modern behavioral traits across species."
+        },
+        {
+            q: "Which historical theory provides a foundational basis for using animals to understand human behavior because we share biological and physical traits?",
+            options: ["Dessoir's Paranormal Theory", "Darwin's theory of evolution", "Gall's Phrenology", "Newkirk's Matrix"],
+            answer: 1,
+            topic: "Topic One: Animals",
+            rationale: "Evolutionary theory supports the idea that human biological, anatomical, and behavioral traits share a common ancestry with animals."
+        },
+        {
+            q: "Approximately what percentage of DNA do humans and chimpanzees share?",
+            options: ["75.5%", "85.0%", "91.2%", "98.8%"],
+            answer: 3,
+            topic: "Topic One: Animals",
+            rationale: "Genetic data indicates an incredibly high degree of biological similarity between humans and bonobos/chimpanzees."
+        },
+        {
+            q: "Which scientific principle states that if two or more theories are capable of explaining a phenomenon, the simpler, most basic one should be used?",
+            options: ["The Principle of Darwinism", "The Principle of Parsimony", "The Principle of Extra-Sensory Perception", "The Principle of Physiognomy"],
+            answer: 1,
+            topic: "Topic One: Animals",
+            rationale: "Parsimony dictates choosing the simplest logical explanation that fits the facts without overcomplicating things."
+        },
+        {
+            q: "In human psychological experiments, what requirement can be cumbersome and complicate research, but is missing when using animals?",
+            options: ["Financial compensation", "The need for peer review", "Obtaining informed consent from participants", "Statistical data tracking"],
+            answer: 2,
+            topic: "Topic One: Animals",
+            rationale: "Humans must legally and ethically consent to participation, a process that requires detailed explanations, whereas animals do not provide active consent."
+        },
+        {
+            q: "On what moral grounds do radical animal rights activists oppose the use of animals in research?",
+            options: ["They claim it violates international financial laws", "They argue that humans have no moral right to use animals for research they consider harmful", "They believe animals should only be used for graphology tests", "They state that animals do not breathe or feel physical pain"],
+            answer: 1,
+            topic: "Topic One: Animals",
+            rationale: "Activists assert that sentient beings feel pain and breathe just like humans, meaning they should not be subjected to mandatory experimental harm regardless of human benefit."
+        },
+        {
+            q: "Which researcher is famous for the radical animal rights quote: \"a rat is a pig is a dog is a boy\"?",
+            options: ["Max Dessoir", "Mora-Bermúdez", "Newkirk", "Franz Gall"],
+            answer: 2,
+            topic: "Topic One: Animals",
+            rationale: "Ingrid Newkirk (1986) used this famous comparison to argue that since they are all mammals, there is no rational moral basis for singling out animals for painful research."
+        },
+        {
+            q: "The prefix \"para\" in the term parapsychology is derived from which language, and what does it mean?",
+            options: ["Latin; meaning \"against or false\"", "Greek; meaning \"beside, closely related to, beyond\"", "German; meaning \"scientific or exact\"", "French; meaning \"hidden or unconscious\""],
+            answer: 1,
+            topic: "Topic Two: Parapsychology",
+            rationale: "It marks phenomena that run alongside or past traditional psychological concepts, falling outside mainstream behavioral science."
+        },
+        {
+            q: "Which historical philosopher first coined the term \"Parapsychology\"?",
+            options: ["John B. Watson", "Max Dessoir", "Franz J. Gall", "Mora-Bermúdez"],
+            answer: 1,
+            topic: "Topic Two: Parapsychology",
+            rationale: "Maximillian Dessoir established the term in the late 19th century to describe anomalous psychological experiences."
+        },
+        {
+            q: "What are the main branches of parapsychology?",
+            options: ["Astrology and Phrenology", "Extra-Sensory Perception (ESP) and Psychokinesis (PK)", "Graphology and Palmistry", "Forensic analysis and Physiognomy"],
+            answer: 1,
+            topic: "Topic Two: Parapsychology",
+            rationale: "Parapsychology is broadly split into sensory anomalies (receiving info via ESP) and mind-matter interactions (influencing matter via PK)."
+        },
+        {
+            q: "Which specific area under ESP involves the transfer of information on thoughts or feelings between individuals by means other than the five classical senses?",
+            options: ["Clairvoyance", "Telepathy", "Precognition", "Psychokinesis"],
+            answer: 1,
+            topic: "Topic Two: Parapsychology",
+            rationale: "Telepathy is defined specifically as mind-to-mind communication, often between geographically separated persons."
+        },
+        {
+            q: "What subcategory of ESP is defined as the \"knowledge of hidden objects or events occurring outside the physical reach of the person\"?",
+            options: ["Telepathy", "Clairvoyance / remote viewing", "Precognition", "Psychokinesis"],
+            answer: 1,
+            topic: "Topic Two: Parapsychology",
+            rationale: "Clairvoyance involves perceiving distant, hidden, or unseeable physical settings, objects, or active events."
+        },
+        {
+            q: "What area under ESP describes having \"knowledge of future events that cannot be predicted or inferred from the available information\"?",
+            options: ["Telepathy", "Clairvoyance", "Precognition", "Psychokinesis"],
+            answer: 2,
+            topic: "Topic Two: Parapsychology",
+            rationale: "Precognition explicitly means \"knowing before,\" or sensing future events before they physically manifest."
+        },
+        {
+            q: "How is Psychokinesis (PK) defined in parapsychology?",
+            options: ["The transfer of verbal language across long distances", "The mind interacting with matter at a distance", "The scientific measurement of emotional behavior patterns", "The process of predicting future events based on current logic"],
+            answer: 1,
+            topic: "Topic Two: Parapsychology",
+            rationale: "PK involves using pure mental intention to directly influence physical matter or events without utilizing recognized physical motor organs."
+        },
+        {
+            q: "Bending a metal spoon merely by looking at it intensely is a classic example of:",
+            options: ["Clairvoyance", "Telepathy", "Psychokinesis (PK)", "Astrology"],
+            answer: 2,
+            topic: "Topic Two: Parapsychology",
+            rationale: "Physical manipulation of an object using mental force alone is categorized under psychokinesis."
+        },
+        {
+            q: "Which phenomenon involving unexplained noises and physical disturbances (like throwing objects around) is attributed to PK or supernatural activity?",
+            options: ["The Parsimony Phenomenon", "The Poltergeist phenomenon", "The Dessoir Effect", "The Cytoarchitecture Shift"],
+            answer: 1,
+            topic: "Topic Two: Parapsychology",
+            rationale: "\"Poltergeist\" translates to noisy ghost and is studied within parapsychology as spontaneous, unconscious physical disruption caused by mental states."
+        },
+        {
+            q: "What is the literal meaning of the word \"pseudo\"?",
+            options: ["Scientific or experimental", "False or pretend", "Ancient or historical", "Hidden or deep"],
+            answer: 1,
+            topic: "Topic Three: Pseudo-Psychology",
+            rationale: "The prefix denotes something that copies a legitimate appearance superficially without having the actual substance or scientific backing."
+        },
+        {
+            q: "Why do pseudo-psychologists fall outside the boundaries of legitimate science?",
+            options: ["They charge too much money for services", "They do not follow the rigorous scientific principles followed in psychology", "They strictly study lower-order plants instead of humans", "They only operate within specific universities"],
+            answer: 1,
+            topic: "Topic Three: Pseudo-Psychology",
+            rationale: "Pseudo-sciences lack empirical validation, replicable methods, and structured experimentation."
+        },
+        {
+            q: "Which highly popular pseudo-psychology is based on the assumption that the position of stars and planets at birth determines personality traits?",
+            options: ["Palmistry", "Graphology", "Astrology", "Phrenology"],
+            answer: 2,
+            topic: "Topic Three: Pseudo-Psychology",
+            rationale: "Astrology links planetary tracking to human behavioral characteristics, relying on celestial mapping instead of scientific psychological profiles."
+        },
+        {
+            q: "What pseudo-psychological practice claims that the lines and features in a person’s hand are indicators of personality and their future?",
+            options: ["Astrology", "Palmistry", "Graphology", "Phrenology"],
+            answer: 1,
+            topic: "Topic Three: Pseudo-Psychology",
+            rationale: "Palmistry relies entirely on hand features and lines to make assumptions regarding internal character or fate."
+        },
+        {
+            q: "Graphology is a pseudo-psychological system that attempts to analyze what trait to indicate personality and habits?",
+            options: ["Bumps on the skull", "A person's handwriting and signature", "Facial symmetry and expressions", "The lines of the palm"],
+            answer: 1,
+            topic: "Topic Three: Pseudo-Psychology",
+            rationale: "Graphologists assert that script dynamics reflect deep psychological traits. It is highly discredited among mental health professionals, differing from forensic handwriting analysis used to detect criminal forgery."
+        },
+        {
+            q: "Which pseudo-psychology theorizes that distinct bumps on a person's skull provide detailed information about their personality?",
+            options: ["Palmistry", "Graphology", "Phrenology", "Astrology"],
+            answer: 2,
+            topic: "Topic Three: Pseudo-Psychology",
+            rationale: "Phrenology maps the physical bumps on the surface topography of the head to find underlying mental traits."
+        },
+        {
+            q: "Who was the German anatomy teacher who started and championed the practice of Phrenology?",
+            options: ["Max Dessoir", "Franz Gall", "Maximillian Newkirk", "Pasricha"],
+            answer: 1,
+            topic: "Topic Three: Pseudo-Psychology",
+            rationale: "Franz Joseph Gall developed phrenology in the late 18th/early 19th century as a way to diagnose characteristics through skull anatomy."
+        },
+        {
+            q: "What is the core practice of Physiognomy?",
+            options: ["Reading lines on a person's fingers", "Assessing a person’s character or personality from their outer appearance, such as the face", "Moving matter at a distance without touching it", "Studying communications without sensory organs"],
+            answer: 1,
+            topic: "Topic Three: Pseudo-Psychology",
+            rationale: "Physiognomy evaluates external physical appearance—mostly facial features—to judge an individual's internal personality, ethics, or mindset."
+        }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let answeredQuestions = new Array(questions.length).fill(null);
+
+    function initQuiz() {
+        const container = document.getElementById('questions-container');
+        questions.forEach((item, index) => {
+            let card = document.createElement('div');
+            card.className = `question-card ${index === 0 ? 'active' : ''}`;
+            card.id = `q-${index}`;
+
+            let qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerText = `${index + 1}. ${item.q}`;
+            card.appendChild(qText);
+
+            item.options.forEach((opt, optIdx) => {
+                let btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => handleAnswer(index, optIdx, btn);
+                card.appendChild(btn);
+            });
+
+            let feedback = document.createElement('div');
+            feedback.className = 'feedback';
+            feedback.id = `feedback-${index}`;
+            feedback.innerHTML = `<strong>Immediate Verificatio
